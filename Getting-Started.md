@@ -12,6 +12,30 @@ yarn add hexo-blog-encrypt
 
 The plugin requires **Node.js ≥ 18** (uses `crypto.webcrypto` and `structuredClone`). Hexo ≥ 5 is supported (verified against Hexo 7).
 
+> 💡 **Provenance attestation.** Every release since v4.0.0 is published
+> to npmjs with a signed [provenance](https://docs.npmjs.com/generating-provenance-statements)
+> statement that ties the tarball to the exact GitHub Actions run that
+> built it. `npm audit signatures` will verify this for you.
+
+### Alternative: install from GitHub Packages
+
+The same release is also mirrored to **GitHub Packages** under the
+scoped name `@d0n9x1n/hexo-blog-encrypt`. This is purely for
+discoverability (it shows up on the repo's "Packages" sidebar) — the
+contents are identical to the npmjs.com release. To use the mirror,
+add this to your project's `.npmrc`:
+
+```
+@d0n9x1n:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+```
+
+Then `GITHUB_TOKEN=<a token with read:packages scope> npm install --save @d0n9x1n/hexo-blog-encrypt`.
+
+For everyone else (which is everyone unless your CI policy mandates a
+GitHub-only registry), the plain `npm install hexo-blog-encrypt` from
+npmjs.com is the canonical install.
+
 ## 2. Encrypt one post
 
 Add a `password:` field to any post's front matter:
