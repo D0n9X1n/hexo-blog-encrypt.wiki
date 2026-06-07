@@ -19,7 +19,7 @@ That's the full migration for most sites. Skim the breaking changes below and yo
 | | v3 | v4 |
 |---|---|---|
 | **Cipher** | AES-256-CBC + separate HMAC | **AES-256-GCM** (auth tag built in) |
-| **KDF** | PBKDF2-SHA256, 1024 iter, fixed salt | **PBKDF2-SHA256, 250 000 iter (default)**, **per-post 16-byte salt** |
+| **KDF** | PBKDF2-SHA256, 1024 iter, fixed salt | **PBKDF2-SHA256, 250 000 iter (default)**, **per-post 32-byte salt** |
 | **Nonce** | n/a (CBC IV) | **per-post 12-byte nonce** |
 | **Wire-format marker** | n/a (implicit) | `data-hbe-format="4"` |
 

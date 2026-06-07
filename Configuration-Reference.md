@@ -54,6 +54,16 @@ autoSave: false     # boolean
 |---|---|---|---|
 | `autoSave` | boolean | `false` | When `true`, the **derived key** (not the password, not the plaintext) is cached in `localStorage` keyed by the post's URL. A subsequent reload of the same page auto-decrypts. Off by default — opt in per post or globally. See [Security Model](Security-Model) for what this leaks. |
 
+### stableSalt (v4.0.2+)
+
+```yaml
+stableSalt: false   # boolean
+```
+
+| Key | Type | Default | Notes |
+|---|---|---|---|
+| `stableSalt` | boolean | `false` | When `true`, the per-post PBKDF2 salt is derived **deterministically from the post permalink** instead of being random, so it stays identical across clean static rebuilds. Pairs with `autoSave`: on platforms that regenerate HTML from a clean environment every deploy (Cloudflare Pages, Vercel, Netlify, GitHub Actions), a key cached from a previous build keeps working because the salt — and therefore the derived key — is unchanged. **Only the salt is stable; the AES-GCM nonce is still random for every encryption**, so no nonce reuse. If the permalink changes, the stable salt changes and that page's existing `localStorage` cache is invalidated. Off by default — opt in per post or globally. Read the deterministic-salt tradeoff in [Security Model](Security-Model) before enabling. |
+
 ### KDF (v4)
 
 ```yaml

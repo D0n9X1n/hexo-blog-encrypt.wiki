@@ -52,10 +52,30 @@ This plugin doesn't help if you're compelled (by law, by employer, by anyone wit
 
 ## Crypto details (for reviewers)
 
-- **KDF:** PBKDF2-HMAC-SHA256, 250 000 iterations by default, 100 000 floor, 600 000+ recommended (OWASP 2023 for PBKDF2-SHA256). Salt is 16 random bytes per post, generated at build time via Node's `crypto.randomBytes`.
+- **KDF:** PBKDF2-HMAC-SHA256, 250 000 iterations by default, 100 000 floor, 600 000+ recommended (OWASP 2023 for PBKDF2-SHA256). Salt is 32 random bytes per post, generated at build time via Node's `crypto.randomBytes` — unless `stableSalt` is enabled (see below).
 - **Cipher:** AES-256-GCM. Key is the 32-byte PBKDF2 output. Nonce is 12 random bytes per post, generated at build time. Auth tag is 16 bytes, verified by the browser via Web Crypto's built-in GCM authentication.
 - **Wire format:** version `4`. Browser refuses to decrypt other versions (so a v3 page won't be silently mis-handled by a v4 reader, and vice-versa).
 - **No HMAC layer.** GCM provides authenticated encryption (AEAD), so a separate HMAC step is unnecessary and was removed in v4.
+
+### Deterministic salt (`stableSalt`, opt-in)
+
+By default every build mints a fresh random salt per post, so an attacker's
+PBKDF2 precomputation against one build is worthless against the next. When
+you enable [`stableSalt`](Configuration-Reference#stablesalt-v402), the salt
+is instead derived from the post permalink and stays the **same across
+rebuilds**. The tradeoff:
+
+- The salt was already public (it ships in `data-salt` either way), so this
+  discloses nothing new. What changes is that the salt — and therefore the
+  derived key for a given password — is now **stable over time** rather than
+  rotating each build. An attacker's offline dictionary work against a
+  target post stays valid until you change the password or the permalink.
+- The **nonce is still random per encryption**, so there is no AES-GCM nonce
+  reuse regardless of this setting.
+- It is **off by default**. Only enable it when you specifically want
+  `autoSave` caches to survive clean rebuilds (Cloudflare Pages, Vercel,
+  Netlify, GitHub Actions). Strong passwords and high `kdf.iterations` remain
+  your real defense — the same as without `stableSalt`.
 
 ## Recommendations
 
@@ -65,7 +85,7 @@ This plugin doesn't help if you're compelled (by law, by employer, by anyone wit
 - **Don't enable `autoSave` on a shared device.** Default-off is safer. Opt in only on private devices.
 - **Don't put secrets above `<!-- more -->`.** That's the public preview text.
 - **Audit your theme.** Some themes leak post content into structured data (`<meta>`, JSON-LD, RSS) **before** encryption runs. Check the rendered HTML.
-- **Rotate passwords** if you suspect compromise. The salt/nonce changes on every build, so old leaked HTML is irrelevant once you regenerate.
+- **Rotate passwords** if you suspect compromise. By default the salt and nonce change on every build, so old leaked HTML is irrelevant once you regenerate. **Note:** with `stableSalt` enabled the salt is intentionally stable across rebuilds, so rotating the password (or changing the permalink) — not merely rebuilding — is what invalidates an old derived key.
 
 ## Reporting issues
 

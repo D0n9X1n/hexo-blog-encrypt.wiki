@@ -11,13 +11,14 @@
 | | |
 |---|---|
 | **Crypto** | PBKDF2-SHA256 key derivation + **AES-256-GCM** authenticated encryption (Node.js `crypto` server-side, Web Crypto in the browser). The GCM auth tag detects ciphertext tampering — no separate HMAC needed. |
-| **Per-post salt + nonce** | Every encrypted post gets a fresh 16-byte salt and 12-byte nonce. Two posts with identical content + password produce different ciphertexts. |
+| **Per-post salt + nonce** | Every encrypted post gets a fresh 32-byte salt and 12-byte nonce. Two posts with identical content + password produce different ciphertexts. |
 | **8 themes** | `default`, `blink`, `flip`, `shrink`, `surge`, `up`, `wave`, `xray` — see the [Themes gallery](Themes). |
 | **Optional Decrypt button** | Visible click-to-decrypt button alongside the password field. Configurable label. |
 | **Optional `autoSave`** | Off by default. Opt in to cache the derived key in `localStorage` so reloads skip the prompt. |
+| **Optional `stableSalt`** | Off by default. Derives the salt from the post permalink so it stays stable across clean rebuilds — keeps `autoSave` caches valid on Cloudflare Pages / Vercel / Netlify / GitHub Actions. Nonce stays random. See [Security Model](Security-Model#deterministic-salt-stablesalt-opt-in). |
 | **Tag-based encryption** | Define a `{name, password}` registry in `_config.yml`; matching post tags get encrypted with the registry password. |
 | **Decryption callback** | `window.addEventListener('hexo-blog-decrypt', fn)` — re-init MathJax / hljs / TOC / etc. after the post reveals. |
-| **Tested** | 143 server tests at 100 % coverage + 40 Playwright e2e tests across all 8 themes. CI green on every push. |
+| **Tested** | 158 server tests at 100 % coverage + 44 Playwright e2e tests across all 8 themes. CI green on every push. |
 
 ---
 
