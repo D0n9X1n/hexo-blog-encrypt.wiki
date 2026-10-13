@@ -15,6 +15,7 @@
 #### Recipes
 - [Callbacks & MathJax](Callbacks-and-MathJax)
 - [Tag-Based Encryption](Tag-Based-Encryption)
+- [Encrypted TOC](Encrypted-TOC)
 
 #### Help
 - [FAQ](FAQ)

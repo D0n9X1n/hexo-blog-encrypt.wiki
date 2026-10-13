@@ -113,7 +113,7 @@ They scanned the DOM at page load and missed the encrypted post (it was just cip
 
 ## Symptom: TOC widget shows empty / nothing
 
-Same root cause as above: the TOC scanner ran at page load and saw no headings (they were inside the ciphertext). Most TOC plugins read `post.content`; encrypted posts have ciphertext in `post.content` and the original markdown in `post.origin`. See the [Encrypting a post with a TOC](Callbacks-and-MathJax#encrypting-a-post-with-a-toc) recipe.
+Same root cause as above: the TOC scanner ran at page load and saw no headings (they were inside the ciphertext). Never fix this by rendering `toc(post.origin)`: that publishes plaintext headings, even when hidden. Follow [Encrypted TOC](Encrypted-TOC) to rebuild the TOC after decryption.
 
 ## Symptom: `npm install hexo-blog-encrypt` is huge / slow
 

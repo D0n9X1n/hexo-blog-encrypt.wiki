@@ -135,20 +135,8 @@ Source: [`src/browser/dom.js`](https://github.com/D0n9X1n/hexo-blog-encrypt/blob
 
 ## Encrypting a post with a TOC
 
-If your theme renders a TOC, it'll be empty for encrypted posts because the headings are inside the ciphertext. Workaround for the `landscape` theme — edit `themes/landscape/layout/_partial/article.ejs`:
+If your theme renders a TOC, it is empty for encrypted posts because the headings are inside the ciphertext.
 
-```ejs
-<% if(post.toc == true){ %>
-  <div id="toc-div" class="toc-article" <% if (post.encrypt == true) { %>style="display:none" <% } %>>
-    <strong class="toc-title">Index</strong>
-    <% if (post.encrypt == true) { %>
-      <%- toc(post.origin, {list_number: true}) %>
-    <% } else { %>
-      <%- toc(post.content, {list_number: true}) %>
-    <% } %>
-  </div>
-<% } %>
-<%- post.content %>
-```
+**Do not render `toc(post.origin)`, even inside `display:none`.** `post.origin` is plaintext; rendering it publishes every heading in the page source. Earlier versions of this wiki recommended that pattern. It is unsafe.
 
-`post.origin` holds the original markdown source which the plugin preserves on the `post` object — TOC generation reads from that instead of the (encrypted) `post.content`. Apply the equivalent edit to other themes.
+Instead, render the server TOC only for unencrypted posts, keep an empty container, and build the TOC in the browser after the `hexo-blog-decrypt` event. The full, theme-agnostic procedure (with a drop-in builder script and a leak checker) is on the [Encrypted TOC](Encrypted-TOC) page.
